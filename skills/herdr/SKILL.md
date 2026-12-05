@@ -1,6 +1,8 @@
 ---
 name: herdr
 description: "Coordinate agents and programs through Herdr's herdr-core CLI (`hc`). Use when running inside Herdr ($HC_TERMINAL_ID is set) and you need to start sub-agents (Claude Code, Codex, Pi), delegate or parallelize work, message, steer or wait on another agent, read another terminal's screen, or keep a slow command from blocking you, or when asked to change what the Herdr window shows. Not needed just to report back or reply with `hc send`."
+metadata:
+  install: opt-in
 ---
 
 # Herdr

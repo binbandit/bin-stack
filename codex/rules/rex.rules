@@ -1,0 +1,5 @@
+# Rex (skills/rex-agents): Codex's workspace-write sandbox cannot reach the Rex
+# server's socket, so every `rex` call fails with "operation not permitted". This
+# runs `rex` outside the sandbox without asking, which includes `rex run`,
+# `rex split` and `rex send`.
+prefix_rule(pattern = ["rex"], decision = "allow")

@@ -30,17 +30,25 @@ cd ~/Developer/ai/bin-stack
 
 That links each skill directory into the harness roots you already have (`~/.agents/skills`, `~/.cursor/skills`, `~/.claude/skills`, `~/.codex/skills`, …). Edit here; every harness sees the same files.
 
+Skills for tools only some machines have are opt-in: they carry `install: opt-in` under `metadata` in their `SKILL.md` frontmatter, and `link-skills.sh` skips them unless you name them. Naming skills links only those:
+
+```bash
+./scripts/link-skills.sh herdr
+```
+
 ### Codex rules (opt-in)
 
 ```bash
-./scripts/install-codex-rules.sh
+./scripts/install-codex-rules.sh --list
+./scripts/install-codex-rules.sh rex
 ```
 
-Copies each `codex/rules/<name>.rules` into `~/.codex/rules/bin-stack-<name>.rules` (or `$CODEX_HOME/rules`). Codex skips symlinked rule files, so these are copies: re-run after pulling rule changes. Rules deleted from this repo are removed too, and your own rule files are never touched. Rules let Codex run matching commands outside its sandbox without asking, so read them first:
+Copies each named `codex/rules/<name>.rules` into `~/.codex/rules/bin-stack-<name>.rules` (or `$CODEX_HOME/rules`). Codex skips symlinked rule files, so these are copies: run the script with no names after pulling to refresh the ones you installed. Rules deleted from this repo are removed too, and your own rule files are never touched. Rules let Codex run matching commands outside its sandbox without asking, so read them first:
 
 | Rule | What it allows |
 | --- | --- |
 | [`herdr`](codex/rules/herdr.rules) | Every `hc` command, so Codex can run the [`herdr`](skills/herdr/SKILL.md) skill (its sandbox cannot reach herdr-core's socket). This includes `hc run` and `hc exec`. |
+| [`rex`](codex/rules/rex.rules) | Every `rex` command, so Codex can run the [`rex-agents`](skills/rex-agents/SKILL.md) skill (its sandbox cannot reach the Rex server's socket). This includes `rex run`, `rex split` and `rex send`. It only matches a plain `rex ...` command: one with a variable, `~`, pipe or `&&` still runs sandboxed. |
 
 ### AGENTS.md snippets (opt-in)
 
@@ -68,7 +76,8 @@ Adds `agents-md/<name>.md` to the instructions file you name (`~/AGENTS.md`, `~/
 | [`unslop`](skills/unslop/SKILL.md) | Cut AI tells from writing while preserving meaning and tone |
 | [`anatomy`](skills/anatomy/SKILL.md) | Build detailed, interactive isometric illustrations that explain technical ideas as physical machines |
 | [`use-codex`](skills/use-codex/SKILL.md) | Hand work to GPT through the Codex CLI (`codex exec` / `codex review`), via a thin wrapper agent in Claude Code |
-| [`herdr`](skills/herdr/SKILL.md) | Start, message and wait on sub-agents and other agents through Herdr's `hc`. Optional extras: the [Codex rule](#codex-rules-opt-in) Codex needs to reach `hc`, and an always-on [AGENTS.md snippet](#agentsmd-snippets-opt-in) |
+| [`rex-agents`](skills/rex-agents/SKILL.md) | Start Claude Code, Codex and agy in panes of your Rex session, then message, wait on and read back each one. Codex needs the [Codex rule](#codex-rules-opt-in) to reach `rex` |
+| [`herdr`](skills/herdr/SKILL.md) | Start, message and wait on sub-agents and other agents through Herdr's `hc`. Opt-in: `./scripts/link-skills.sh herdr`. Optional extras: the [Codex rule](#codex-rules-opt-in) Codex needs to reach `hc`, and an always-on [AGENTS.md snippet](#agentsmd-snippets-opt-in) |
 | [`summarize-pr`](skills/summarize-pr/SKILL.md) | Build a one-page PR walkthrough that shows only the code a reviewer must judge, with the why next to it |
 
 `anatomy` includes its rendering kit, reference guides, examples, and helper scripts. It needs Node.js 20.10+; browser checks also need Chrome or Chromium (set `CHROME_PATH` if it is not in a standard location). Build and capture the smallest example from the skill directory:
@@ -117,9 +126,11 @@ skills/
   anatomy/        # SKILL.md, kit, references, examples, and helper scripts
   use-codex/SKILL.md
   herdr/SKILL.md
+  rex-agents/     # SKILL.md, and scripts/{send,wait,screen}.lua for rex do
   summarize-pr/   # SKILL.md and SOURCE.md
 codex/
   rules/herdr.rules  # opt-in Codex rules, installed by scripts/install-codex-rules.sh
+  rules/rex.rules
 agents-md/
   herdr.md           # opt-in AGENTS.md snippets, installed by scripts/install-agents-md.sh
 mods/
